@@ -951,6 +951,11 @@ perun_postfix_testing_email: "{{ perun_email }}"
 perun_firewall_open_tcp_ports:
   - { port: 80, comment: "accept http from everywhere" }
   - { port: 443, comment: "accept https from everywhere" }
+  - { port: 22, ipv4: "78.128.247.55/32", comment: "accept checkmk from naiglos.grid.cesnet.cz" }
+  - { port: 22, ipv4: "78.128.246.36/32", comment: "accept checkmk from aiglos.grid.cesnet.cz" }
+  - { port: 22, ipv6: "2001:718:ff05:205::55/128", comment: "accept checkmk from naiglos.grid.cesnet.cz" }
+  - { port: 22, ipv6: "2001:718:ff05:106::36/128", comment: "accept checkmk from aiglos.grid.cesnet.cz" }
+
 perun_firewall_open_ldap_ports:
   - { port: 636, comment: "accept encrypted ldaps from everywhere" }
 perun_firewall_open_postgres_ports:
