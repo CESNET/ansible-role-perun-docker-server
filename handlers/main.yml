@@ -45,14 +45,6 @@
     container_default_behavior: no_defaults
   when: perun_auditlogger_enabled and perun_auditlogger_container is defined and not perun_auditlogger_container.changed
 
-- name: "restart portainer"
-  docker_container:
-    name: portainer
-    state: started
-    restart: yes
-    container_default_behavior: no_defaults
-  when: portainer_container is defined and portainer_container.container is defined and portainer_container.container and not portainer_container.changed
-
 - name: "restart ldap"
   service:
     name: slapd

@@ -108,12 +108,6 @@
     docker_packages_hold: true
     docker_registries: []
     docker_local_network_name: perun_net
-    docker_portainer_install: true
-    docker_portainer_version: "{{ perun_portainer_version }}"
-    docker_portainer_admin_password: "{{ perun_portainer_admin_password }}"
-    docker_portainer_use_certbot_certificates: "{{ perun_use_certbot_certificates }}"
-    docker_portainer_fullchain_file: "{{ perun_certificate_fullchain_file }}"
-    docker_portainer_privkey_file: "{{ perun_certificate_key_file }}"
 
 - name: "Postgres local server setup"
   when: perun_postgres_local
@@ -163,6 +157,7 @@
     firewall_do_config: true
     firewall_open_tcp_ports: "{{ perun_firewall_open_tcp_ports + perun_firewall_open_ldap_ports + perun_firewall_open_postgres_ports + perun_firewall_perun_net_related_rules + site_specific_open_tcp_ports }}"
     firewall_docker_rules: "{{ perun_firewall_docker_rules }}"
+    firewall_manage_docker_rules: true
 
 - name: "set perun_net IP addresses to /etc/hosts"
   block:

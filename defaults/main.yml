@@ -807,10 +807,6 @@ perun_postgresql_remote_login_host: "localhost"
 perun_postgresql_remote_login_user: "postgres"
 perun_postgresql_remote_login_password: ""
 
-# password for accessing portainer at https://machine:9000/
-# since portainer:2.14.0 must be at least 12 characters
-perun_portainer_admin_password: "testtesttest"
-
 
 # email alias for root
 perun_root_email_address: makub@ics.muni.cz
@@ -862,9 +858,6 @@ perun_sync_users:
 
 # https://www.postgresql.org/support/versioning/
 perun_postgresql_version: 18
-
-# https://github.com/portainer/portainer/releases
-perun_portainer_version: latest
 
 # prefix for containers
 perun_container_registry: "hub.cerit.io/perunidm"
@@ -968,13 +961,7 @@ perun_firewall_open_postgres_ports:
   - { port: 5432, ipv4: "78.128.247.148/32", comment: "accept postgres from psql-monitoring.perun-aai.org" }
   - { port: 5432, ipv6: "2001:718:ff05:206::148/128", comment: "accept postgres from psql-monitoring.perun-aai.org" }
 site_specific_open_tcp_ports: []
-perun_firewall_docker_rules:
-  - port: 9000
-    only:
-      - { ipv4: "195.113.196.6/32", comment: "portainer from CESNET 712 IPv4" }
-      - { ipv4: "195.113.196.134/32", comment: "portainer from CESNET 712 IPv4" }
-      - { ipv6: "2001:718:ff05:acb:a00:c4:6:0/112", comment: "portainer from CESNET 712 IPv6" }
-      - { ipv6: "2001:718:ff05:acc:b00:c4:86:0/112", comment: "portainer from CESNET 712 IPv6" }
+perun_firewall_docker_rules: []
 
 # Enabled Metacentrum monitoring and include config files for probes
 perun_metacentrum_monitoring: yes

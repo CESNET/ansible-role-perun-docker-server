@@ -94,7 +94,6 @@
           docker start perun_auditlogger
           {% endif %}
           docker start perun_apache
-          docker restart portainer
         mode: '0755'
 
     - name: "create link to host key"
@@ -105,7 +104,6 @@
         force: yes
       notify:
         - "restart perun_apache"
-        - "restart portainer"
         - "restart ldap"
         - "restart postgres"
 
@@ -229,7 +227,6 @@
         remote_src: "{{ perun_use_remote_certs }}"
       notify:
         - "restart perun_apache"
-        - "restart portainer"
         - "restart ldap"
         - "restart postgres"
 
@@ -273,7 +270,7 @@
           
           # chain
 
-    - name: "assemble full chain (for portainer)"
+    - name: "assemble full chain"
       shell:
         chdir: "{{ perun_certs_dir }}"
         cmd: >-
@@ -284,7 +281,6 @@
           {{ perun_certificate_chain_file }}
           >{{ perun_certificate_fullchain_file }}
       when: certfile.changed
-      notify: "restart portainer"
 
 #
 # Handle CLIENT certificate using issued cert (in sites repo or remote host)
@@ -400,9 +396,3 @@
     name: perun_apache
   ignore_errors: yes
   register: perun_apache_container
-
-- name: "detect portainer existence for handler"
-  docker_container_info:
-    name: portainer
-  ignore_errors: yes
-  register: portainer_container
