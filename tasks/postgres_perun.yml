@@ -98,7 +98,9 @@
     login_password: "{{ perun_postgresql_db_user_password }}"
     ssl_mode: require
     login_db: perun
-    query: "insert into users (id, first_name, last_name, service_acc) values (nextval('users_id_seq'),'(Service)','nagios',true)"
+    query: >-
+      insert into users (id, first_name, last_name, service_acc, created_by)
+      values (nextval('users_id_seq'),'(Service)','nagios',true,'Ansible')
   when: not user_nagios.query_result[0].exists
 
 - name: "detect whether ues for nagios exists"
@@ -108,7 +110,13 @@
     login_password: "{{ perun_postgresql_db_user_password }}"
     ssl_mode: require
     login_db: perun
-    query: "SELECT EXISTS ( select ues.id from user_ext_sources ues join ext_sources e on (ues.ext_sources_id=e.id) where ues.login_ext='nagios' and e.name='INTERNAL' )"
+    query: >-
+      SELECT EXISTS (
+        SELECT ues.id
+          FROM user_ext_sources ues
+          JOIN ext_sources e ON (ues.ext_sources_id=e.id)
+        WHERE ues.login_ext='nagios' AND e.name='INTERNAL'
+      )
   register: ues_nagios
 
 - name: "create user_ext_source nagios"
@@ -119,12 +127,66 @@
     ssl_mode: require
     login_db: perun
     query: >-
-      insert into user_ext_sources (id, user_id, login_ext, ext_sources_id, loa)
+      insert into user_ext_sources (id, user_id, login_ext, ext_sources_id, loa, created_by)
       values (
        nextval('user_ext_sources_id_seq'),
        ( select id from users where first_name='(Service)' and last_name='nagios' and service_acc ),
        'nagios',
        ( select id from ext_sources where name='INTERNAL' ),
-       2
+       2,
+       'Ansible'
       )
   when: not ues_nagios.query_result[0].exists
+
+- name: "detect whether role probe exists"
+  community.postgresql.postgresql_query:
+    login_user: perun
+    login_host: "{{ perun_postgresql_remote_login_host }}"
+    login_password: "{{ perun_postgresql_db_user_password }}"
+    ssl_mode: require
+    login_db: perun
+    query: "SELECT EXISTS ( SELECT 1 FROM roles WHERE name='probe' )"
+  register: role_probe
+
+- name: "create role probe"
+  when: not role_probe.query_result[0].exists
+  community.postgresql.postgresql_query:
+    login_user: perun
+    login_host: "{{ perun_postgresql_remote_login_host }}"
+    login_password: "{{ perun_postgresql_db_user_password }}"
+    ssl_mode: require
+    login_db: perun
+    query: >-
+      INSERT INTO roles (id, name)
+      VALUES ( nextval('roles_id_seq'), 'probe' )
+
+- name: "detect whether user nagios has role probe"
+  community.postgresql.postgresql_query:
+    login_user: perun
+    login_host: "{{ perun_postgresql_remote_login_host }}"
+    login_password: "{{ perun_postgresql_db_user_password }}"
+    ssl_mode: require
+    login_db: perun
+    query: >-
+      SELECT EXISTS (
+        SELECT 1 FROM authz
+        JOIN users u ON (authz.user_id=u.id and u.first_name='(Service)' and u.last_name='nagios' and u.service_acc)
+        JOIN roles r ON (authz.role_id=r.id and r.name='probe')
+      )
+  register: authz_nagios_probe
+
+- name: "set role probe for user nagios"
+  when: not authz_nagios_probe.query_result[0].exists
+  community.postgresql.postgresql_query:
+    login_user: perun
+    login_host: "{{ perun_postgresql_remote_login_host }}"
+    login_password: "{{ perun_postgresql_db_user_password }}"
+    ssl_mode: require
+    login_db: perun
+    query: >-
+      INSERT INTO authz (user_id, role_id, created_by)
+      VALUES (
+        (SELECT id FROM users WHERE first_name='(Service)' and last_name='nagios' and service_acc),
+        (SELECT id FROM roles WHERE name='probe'),
+        'Ansible'
+      )
