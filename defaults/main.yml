@@ -121,7 +121,7 @@ perun_rpc_cors_domains: []
 perun_rpc_oidc_issuers:
   - iss: "https://login.example.org/oidc/"
     extsource_name: "https://login.example.org/idp/"
-    extsource_type: "cz.metacentrum.perun.core.impl.ExtSourceId"
+    extsource_type: "cz.metacentrum.perun.core.impl.ExtSourceIdp"
 perun_rpc_attributesToSearchUsersAndMembersBy:
   - urn:perun:user:attribute-def:def:preferredMail
   - urn:perun:member:attribute-def:def:mail
