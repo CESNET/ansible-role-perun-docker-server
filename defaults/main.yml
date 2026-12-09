@@ -946,25 +946,13 @@ perun_postfix_sasl_passwd: "{{ perun_postfix_relayhost }} {{ perun_postfix_smtp_
 perun_postfix_testing_email: "{{ perun_email }}"
 
 # firewall settings
-# CESNET eduVPN  info https://wiki.cesnet.cz/doku.php?id=interni_sluzby:eduvpn
-# MUNI eduVPN ranges https://kb.net.muni.cz/s/segmentace-site/doc/segmentace-vpn-rozsahu-645WQT3oz7
 perun_firewall_open_tcp_ports:
-  - { port: 80, comment: "accept http from everywhere" }
-  - { port: 443, comment: "accept https from everywhere" }
-  - { port: 22, ipv4: "78.128.247.55/32", comment: "accept checkmk from naiglos.grid.cesnet.cz" }
-  - { port: 22, ipv4: "78.128.246.36/32", comment: "accept checkmk from aiglos.grid.cesnet.cz" }
-  - { port: 22, ipv6: "2001:718:ff05:205::55/128", comment: "accept checkmk from naiglos.grid.cesnet.cz" }
-  - { port: 22, ipv6: "2001:718:ff05:106::36/128", comment: "accept checkmk from aiglos.grid.cesnet.cz" }
+  - { port: 80, comment: "accept http for certbot from everywhere" }
 
 perun_firewall_open_ldap_ports:
   - { port: 636, comment: "accept encrypted ldaps from everywhere" }
-perun_firewall_open_postgres_ports:
-  - { port: 5432, ipv4: "195.113.196.6/32", comment: "accept postgres from CESNET 712 IPv4" }
-  - { port: 5432, ipv4: "195.113.196.134/32", comment: "accept postgres from CESNET 712 IPv4" }
-  - { port: 5432, ipv6: "2001:718:ff05:acb:a00:c4:6:0/112", comment: "accept postgres from CESNET 712 IPv6" }
-  - { port: 5432, ipv6: "2001:718:ff05:acc:b00:c4:86:0/112", comment: "accept postgres from CESNET 712 IPv6" }
-  - { port: 5432, ipv4: "78.128.247.148/32", comment: "accept postgres from psql-monitoring.perun-aai.org" }
-  - { port: 5432, ipv6: "2001:718:ff05:206::148/128", comment: "accept postgres from psql-monitoring.perun-aai.org" }
+perun_firewall_open_postgres_ports: []
+
 site_specific_open_tcp_ports: []
 perun_firewall_docker_rules: []
 
