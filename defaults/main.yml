@@ -665,6 +665,27 @@ perun_auditlogger_enabled: "{{ perun_remote_logging_enabled }}"
 # Apache #
 ##########
 
+# TLS
+# see https://configurator.tlsref.org/#server=apache&version=2.4.71&config=intermediate&openssl=3.5.10&hsts&guideline=6.0
+# for recommended setup
+
+# TLS 1.3 only or TLS 1.2 + 1.3
+perun_apache_tls_1_3_require: no
+
+# list all available groups/curves using "openssl list -tls-groups"
+#     X25519MLKEM768 - RFC 10024 - post-quantum
+# SecP384r1MLKEM1024 - RFC 10024 - post-quantum
+#         prime256v1 - NIST P-256 ~128 bits security level
+#             X25519 - RFC 7748   ~128 bits security level
+#          secp384r1 - NIST P-384 ~192 bits security level
+#               X448 - RFC 7748   ~224 bits security level
+#          secp521r1 - NIST P-521 ~256 bits security level
+perun_apache_tls_groups: "X25519MLKEM768:SecP384r1MLKEM1024:secp384r1:secp521r1:X448"
+# list all available ciphers using "openssl ciphers -v"
+perun_apache_tls_1_2_cipher_suite: "ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305"
+# list all available ciphers using "openssl ciphers -v -s -tls1_3"
+perun_apache_tls_1_3_cipher_suite: "TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256"
+
 # whether to set maintenance mode
 perun_apache_in_maintenance: no
 # whether to enable redirect from / to /{{ perun_apache_gui_default_auth }}/gui/
