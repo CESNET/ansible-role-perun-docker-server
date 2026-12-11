@@ -627,6 +627,20 @@ perun_ldap_implementation: openldap
 # default LDAP logging
 perun_ldap_log_level: "none"
 
+perun_ldap_basedn: '{{ "dc=" + perun_ldap_domain.split(".") | join(",dc=") }}'
+perun_ldap_data_admin_dn: '{{ "cn=admin," + perun_ldap_basedn }}'
+perun_ldap_size_limit: unlimited
+perun_ldap_users:
+  - user: proxy
+    password: "{{ perun_ldap_proxy_password }}"
+    description: "user for IdP Proxy"
+
+# Useful LDAP TLS settings belonging to role cesnet.openldap (examples are role defaults)
+#ldap_tls_1_3_require: yes
+#ldap_tls_1_2_cipher_suite: "ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305"
+#ldap_tls_1_3_cipher_suite: "TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256"
+#ldap_tls_curves: "X25519MLKEM768:SecP384r1MLKEM1024:secp384r1:secp521r1:X448"
+
 # LDAP 389DS
 perun_ldap_ds389_server_name: "{{ perun_instance_hostname }}"
 perun_ldap_ds389_instance_name: localhost
@@ -990,17 +1004,6 @@ perun_yubikey_users:
       - ccccccghijkl
     sshkeys:
       - ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDQiusTXxPGdXXzhHyU9wEb1i5PAdN/qBX8lVw90/yZo6LKBl+fO2QuRTQUxxRgk05puXYwWMF4IheoVBmWFzwClyH/Ox88Yq+WM4nGxIpzvoyUZQ0rRM7a0LfaLvDsJpkoMOr53LFfQtdTY7ZiKXsaTI1EmhHXVmfgFXDTu4IE2EBGUrKPj28+yD/5UuyybA/TfZJ6wW51M0QAaQy3n2xWY+K+aFfTJv2vQin2cIjIPMWfUoUCR2eYNbtZ/uHwXgJxK1W3PeeJhLjW8RXdfLiSOA3+8X5NCHGBs5BLdvieQjB0SYb0NqCc7scAlJV14MGlWdBYuczV2gvn2mnT4q3F
-
-perun_ldap_basedn: '{{ "dc=" + perun_ldap_domain.split(".") | join(",dc=") }}'
-perun_ldap_data_admin_dn: '{{ "cn=admin," + perun_ldap_basedn }}'
-perun_ldap_size_limit: unlimited
-perun_ldap_users:
-  - user: proxy
-    password: "{{ perun_ldap_proxy_password }}"
-    description: "user for IdP Proxy"
-
-# Require TLS 1.3 (works only on Debian 13 hosts)
-perun_ldap_tls_1_3_require: yes
 
 # variable "log_disk" is determined from /var/log volume by perun_journald.yml tasks before setting this template
 perun_journald_config: |
