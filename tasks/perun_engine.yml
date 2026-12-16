@@ -38,29 +38,33 @@
     group: peruneng
     mode: 0700
 
-- name: "create ssh private key {{ perun_engine_ssh_privkey_file }} for accessing slaves"
-  copy:
-    src: "{{ lookup('first_found', findme) }}"
-    dest: "/home/peruneng/.ssh/{{ perun_engine_ssh_privkey_file }}"
-    owner: peruneng
-    group: peruneng
-    mode: 0600
-  vars:
-    findme:
-      - "files/{{ perun_instance_hostname }}/{{ perun_engine_ssh_privkey_file }}"
-      - "files/{{ perun_engine_ssh_privkey_file }}"
+- name: "engine ssh keys"
+  block:
+    - name: "copy private parts of ssh keys for accessing slaves"
+      copy:
+        src: "{{ item }}"
+        dest: "/home/peruneng/.ssh/"
+        owner: peruneng
+        group: peruneng
+        mode: '0600'
+      with_fileglob:
+        - "files/{{ perun_instance_hostname }}/id_mldsa44_ed25519"
+        - "files/{{ perun_instance_hostname }}/id_ecdsa"
+        - "files/{{ perun_instance_hostname }}/id_rsa"
+        - "files/{{ perun_instance_hostname }}/id_ed25519"
 
-- name: "create ssh public key {{ perun_engine_ssh_pubkey_file }} for accessing slaves"
-  copy:
-    src: "{{ lookup('first_found', findme) }}"
-    dest: "/home/peruneng/.ssh/{{ perun_engine_ssh_pubkey_file }}"
-    owner: peruneng
-    group: peruneng
-    mode: 0644
-  vars:
-    findme:
-      - "files/{{ perun_instance_hostname }}/{{ perun_engine_ssh_pubkey_file }}"
-      - "files/{{ perun_engine_ssh_pubkey_file }}"
+    - name: "copy public parts of ssh keys for accessing slaves"
+      copy:
+        src: "{{ item }}"
+        dest: "/home/peruneng/.ssh/"
+        owner: peruneng
+        group: peruneng
+        mode: '0644'
+      with_fileglob:
+        - "files/{{ perun_instance_hostname }}/id_mldsa44_ed25519.pub"
+        - "files/{{ perun_instance_hostname }}/id_ecdsa.pub"
+        - "files/{{ perun_instance_hostname }}/id_rsa.pub"
+        - "files/{{ perun_instance_hostname }}/id_ed25519.pub"
 
 - name: "detect local directory"
   delegate_to: localhost
