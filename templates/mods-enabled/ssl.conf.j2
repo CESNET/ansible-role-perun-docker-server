@@ -1,0 +1,31 @@
+# Pseudo Random Number Generator (PRNG):
+SSLRandomSeed startup builtin
+SSLRandomSeed startup file:/dev/urandom 512
+SSLRandomSeed connect builtin
+SSLRandomSeed connect file:/dev/urandom 512
+
+#   Some MIME-types for downloading Certificates and CRLs
+AddType application/x-x509-ca-cert .crt
+AddType application/x-pkcs7-crl .crl
+
+#   Pass Phrase Dialog:
+SSLPassPhraseDialog  exec:/usr/share/apache2/ask-for-passphrase
+
+#   Inter-Process Session Cache:
+SSLSessionCache     shmcb:${APACHE_RUN_DIR}/ssl_scache(512000)
+SSLSessionCacheTimeout  300
+
+# Warning: Session Tickets require regular restarting of the server!
+# Make sure you do this (e.g. via logrotate) before changing this setting!
+SSLSessionTickets off
+
+
+# test with "docker run --rm -ti drwetter/testssl.sh:3.2 --full -p {{ perun_rpc_hostname }}:443"
+SSLProtocol             -all {% if not perun_apache_tls_1_3_require %}+TLSv1.2{% endif %} +TLSv1.3
+SSLOpenSSLConfCmd       Curves {{ perun_apache_tls_groups }}
+{% if not perun_apache_tls_1_3_require %}
+SSLCipherSuite          {{ perun_apache_tls_1_2_cipher_suite }}
+{% endif %}
+SSLCipherSuite          TLSv1.3 {{ perun_apache_tls_1_3_cipher_suite }}
+SSLHonorCipherOrder     off
+SSLSessionTickets       off

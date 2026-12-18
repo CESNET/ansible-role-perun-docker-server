@@ -7,10 +7,25 @@
   set_fact:
     perun_rpc_container_hostname: "{{ perun_rpc_container.container.Config.Hostname }}"
 
+- name: "create /etc/perun/apache/mods-enabled directory"
+  file:
+    path: /etc/perun/apache/mods-enabled
+    state: directory
+
+- name: "create file /etc/perun/apache/mods-enabled/ssl.conf"
+  ansible.builtin.template:
+    dest: /etc/perun/apache/mods-enabled/ssl.conf
+    src: mods-enabled/ssl.conf.j2
+    owner: root
+    group: root
+    mode: '0644'
+  notify: "restart perun_apache"
+
 - name: "create /etc/perun/apache/sites-enabled directory"
   file:
     path: /etc/perun/apache/sites-enabled
     state: directory
+    mode: '0755'
 
 - name: "create /etc/perun/apache/maintenance directory"
   file:
@@ -48,10 +63,10 @@
     label: "{{ item.key }}"
 
 - name: "install HTML pages for maintenance (contain perun_email {{ perun_email }})"
-  template:
+  ansible.builtin.template:
     src: "{{ item }}"
     dest: /etc/perun/apache/maintenance/
-    mode: 0644
+    mode: '0644'
   with_fileglob:
     - "templates/maintenance/*"
 
@@ -92,7 +107,7 @@
     mode: '0755'
 
 - name: "create /.well-known/security.txt file"
-  template:
+  ansible.builtin.template:
     src: security.txt.j2
     dest: /etc/perun/apache/well-known/security.txt
 
@@ -130,7 +145,7 @@
 # docs at https://perunaai.atlassian.net/wiki/spaces/STRIBOG/pages/3440714/Configuration+of+new+GUI+applications
 - name: "generate /etc/perun/apache/instanceConfig.json"
   when: perun_ngui_admin_enabled
-  template:
+  ansible.builtin.template:
     src: instance_configs/instanceConfig.json.j2
     dest: /etc/perun/apache/instanceConfig.json
 
@@ -142,7 +157,7 @@
 
 - name: "generate /etc/perun/apache/profileInstanceConfig.json"
   when: perun_ngui_profile_enabled
-  template:
+  ansible.builtin.template:
     src: instance_configs/profileInstanceConfig.json.j2
     dest: /etc/perun/apache/profileInstanceConfig.json
 
@@ -154,7 +169,7 @@
 
 - name: "generate /etc/perun/apache/pwdresetInstanceConfig.json"
   when: perun_ngui_pwdreset_enabled
-  template:
+  ansible.builtin.template:
     src: instance_configs/pwdresetInstanceConfig.json.j2
     dest: /etc/perun/apache/pwdresetInstanceConfig.json
 
@@ -166,7 +181,7 @@
 
 - name: "generate /etc/perun/apache/publicationsInstanceConfig.json"
   when: perun_ngui_publications_enabled
-  template:
+  ansible.builtin.template:
     src: instance_configs/publicationsInstanceConfig.json.j2
     dest: /etc/perun/apache/publicationsInstanceConfig.json
 
@@ -178,7 +193,7 @@
 
 - name: "generate /etc/perun/apache/consolidatorInstanceConfig.json"
   when: perun_ngui_consolidator_enabled
-  template:
+  ansible.builtin.template:
     src: instance_configs/consolidatorInstanceConfig.json.j2
     dest: /etc/perun/apache/consolidatorInstanceConfig.json
 
@@ -190,7 +205,7 @@
 
 - name: "generate /etc/perun/apache/linkerInstanceConfig.json"
   when: perun_ngui_linker_enabled
-  template:
+  ansible.builtin.template:
     src: instance_configs/linkerInstanceConfig.json.j2
     dest: /etc/perun/apache/linkerInstanceConfig.json
 
@@ -219,7 +234,7 @@
     - perun_net_info.network.IPAM.Config is defined
 
 - name: "create /etc/perun/apache/sites-enabled/000-perun.conf"
-  template:
+  ansible.builtin.template:
     src: sites-enabled/perun.conf.j2
     dest: /etc/perun/apache/sites-enabled/000-perun.conf
     owner: root
@@ -229,7 +244,7 @@
 
 - name: "create /etc/perun/apache/sites-enabled/perun-cert.conf"
   when: perun_apache_cert_hostname_enabled
-  template:
+  ansible.builtin.template:
     src: sites-enabled/perun-cert.conf.j2
     dest: /etc/perun/apache/sites-enabled/perun-cert.conf
     owner: root
@@ -246,7 +261,7 @@
 
 - name: "create /etc/perun/apache/sites-enabled/perun-admin.conf"
   when: perun_ngui_admin_enabled
-  template:
+  ansible.builtin.template:
     src: sites-enabled/perun-admin.conf.j2
     dest: /etc/perun/apache/sites-enabled/perun-admin.conf
     owner: root
@@ -263,7 +278,7 @@
 
 - name: "create /etc/perun/apache/sites-enabled/perun-api.conf"
   when: perun_api_enabled
-  template:
+  ansible.builtin.template:
     src: sites-enabled/perun-api.conf.j2
     dest: /etc/perun/apache/sites-enabled/perun-api.conf
     owner: root
@@ -280,7 +295,7 @@
 
 - name: "create /etc/perun/apache/sites-enabled/perun-api-alt.conf"
   when: perun_api_alternative_enabled
-  template:
+  ansible.builtin.template:
     src: sites-enabled/perun-api.conf.j2
     dest: /etc/perun/apache/sites-enabled/perun-api-alt.conf
     owner: root
@@ -303,7 +318,7 @@
 
 - name: "create /etc/perun/apache/sites-enabled/perun-api-alt2.conf"
   when: perun_api_alternative2_enabled
-  template:
+  ansible.builtin.template:
     src: sites-enabled/perun-api.conf.j2
     dest: /etc/perun/apache/sites-enabled/perun-api-alt2.conf
     owner: root
@@ -326,7 +341,7 @@
 
 - name: "create /etc/perun/apache/sites-enabled/perun-api-cert.conf"
   when: perun_api_cert_enabled
-  template:
+  ansible.builtin.template:
     src: sites-enabled/perun-api-cert.conf.j2
     dest: /etc/perun/apache/sites-enabled/perun-api-cert.conf
     owner: root
@@ -343,7 +358,7 @@
 
 - name: "create /etc/perun/apache/sites-enabled/perun-api-cert-alt.conf"
   when: perun_api_cert_alternative_enabled
-  template:
+  ansible.builtin.template:
     src: sites-enabled/perun-api-cert.conf.j2
     dest: /etc/perun/apache/sites-enabled/perun-api-cert-alt.conf
     owner: root
@@ -363,7 +378,7 @@
 
 - name: "create /etc/perun/apache/sites-enabled/perun-profile.conf"
   when: perun_ngui_profile_enabled
-  template:
+  ansible.builtin.template:
     src: sites-enabled/perun-profile.conf.j2
     dest: /etc/perun/apache/sites-enabled/perun-profile.conf
     owner: root
@@ -380,7 +395,7 @@
 
 - name: "create /etc/perun/apache/sites-enabled/perun-pwdreset.conf"
   when: perun_ngui_pwdreset_enabled
-  template:
+  ansible.builtin.template:
     src: sites-enabled/perun-pwdreset.conf.j2
     dest: /etc/perun/apache/sites-enabled/perun-pwdreset.conf
     owner: root
@@ -397,7 +412,7 @@
 
 - name: "create /etc/perun/apache/sites-enabled/perun-publications.conf"
   when: perun_ngui_publications_enabled
-  template:
+  ansible.builtin.template:
     src: sites-enabled/perun-publications.conf.j2
     dest: /etc/perun/apache/sites-enabled/perun-publications.conf
     owner: root
@@ -414,7 +429,7 @@
 
 - name: "create /etc/perun/apache/sites-enabled/perun-consolidator.conf"
   when: perun_ngui_consolidator_enabled
-  template:
+  ansible.builtin.template:
     src: sites-enabled/perun-consolidator.conf.j2
     dest: /etc/perun/apache/sites-enabled/perun-consolidator.conf
     owner: root
@@ -431,7 +446,7 @@
 
 - name: "create /etc/perun/apache/sites-enabled/perun-linker.conf"
   when: perun_ngui_linker_enabled
-  template:
+  ansible.builtin.template:
     src: sites-enabled/perun-linker.conf.j2
     dest: /etc/perun/apache/sites-enabled/perun-linker.conf
     owner: root
@@ -475,19 +490,19 @@
     path: /etc/shibboleth
 
 - name: "create attribute-map.xml"
-  template:
+  ansible.builtin.template:
     src:  shibboleth/attribute-map.xml.j2
     dest: /etc/perun/apache/shibboleth/attribute-map.xml
   notify: "restart perun_apache"
 
 - name: "create attribute-policy.xml"
-  template:
+  ansible.builtin.template:
     src:  shibboleth/attribute-policy.xml.j2
     dest: /etc/perun/apache/shibboleth/attribute-policy.xml
   notify: "restart perun_apache"
 
 - name: "create shibboleth2.xml"
-  template:
+  ansible.builtin.template:
     src:  shibboleth/shibboleth2.xml.j2
     dest: /etc/perun/apache/shibboleth/shibboleth2.xml
   notify: "restart perun_apache"
