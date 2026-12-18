@@ -147,6 +147,7 @@
         perun_firewall_perun_net_related_rules:
           - { port: 25, ipv4: "{{ perun_net_info.network.IPAM.Config[0].Subnet }}", comment: "accept SMTP from docker subnet" }
           - { port: 389, ipv4: "{{ perun_net_info.network.IPAM.Config[0].Subnet }}", comment: "accept non-encrypted ldap from docker subnet"}
+          - { port: 443, ipv4: "{{ perun_net_info.network.IPAM.Config[0].Subnet }}", comment: "accept HTTPS from docker subnet" }
           - { port: 5432, ipv4: "{{ perun_net_info.network.IPAM.Config[0].Subnet }}", comment: "accept postgres from docker subnet" }
 
 - name: "set firewall rules"
